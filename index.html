@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>유튜브 바이럴 & 구글 트렌드 검색</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Font Awesome 아이콘 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- SheetJS 라이브러리 (엑셀 다운로드용) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <!-- 헤더 -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <h1>바이럴 트렌드 검색</h1>
+            </div>
+            <nav class="nav">
+                <button class="nav-btn active" data-tab="youtube">
+                    <i class="fab fa-youtube"></i> 유튜브 바이럴
+                </button>
+                <button class="nav-btn" data-tab="trends">
+                    <i class="fas fa-trending-up"></i> 구글 트렌드
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="main">
+        <div class="container">
+            <!-- 유튜브 바이럴 검색 탭 -->
+            <section id="youtube-section" class="tab-content active">
+                <div class="section-header">
+                    <h2><i class="fab fa-youtube"></i> 유튜브 바이럴 영상 검색</h2>
+                    <p>국가별 인기 유튜브 영상을 검색하고 필터링하세요</p>
+                </div>
+
+                <!-- 검색 필터 -->
+                <div class="filter-panel">
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label for="yt-country">
+                                <i class="fas fa-globe"></i> 국가
+                            </label>
+                            <select id="yt-country">
+                                <option value="KR">🇰🇷 한국</option>
+                                <option value="US">🇺🇸 미국</option>
+                                <option value="JP">🇯🇵 일본</option>
+                                <option value="GB">🇬🇧 영국</option>
+                                <option value="DE">🇩🇪 독일</option>
+                                <option value="FR">🇫🇷 프랑스</option>
+                                <option value="CA">🇨🇦 캐나다</option>
+                                <option value="AU">🇦🇺 호주</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="yt-category">
+                                <i class="fas fa-list"></i> 카테고리
+                            </label>
+                            <select id="yt-category">
+                                <option value="">전체</option>
+                                <option value="10">음악</option>
+                                <option value="20">게임</option>
+                                <option value="17">스포츠</option>
+                                <option value="24">엔터테인먼트</option>
+                                <option value="1">영화 & 애니메이션</option>
+                                <option value="22">브이로그</option>
+                                <option value="23">코미디</option>
+                                <option value="26">뉴스 & 정치</option>
+                                <option value="25">뉴스 & 정치</option>
+                                <option value="28">과학 & 기술</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="yt-period">
+                                <i class="fas fa-calendar"></i> 기간
+                            </label>
+                            <select id="yt-period">
+                                <option value="today">오늘</option>
+                                <option value="week" selected>이번 주</option>
+                                <option value="month">이번 달</option>
+                                <option value="year">올해</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="yt-sort">
+                                <i class="fas fa-sort"></i> 정렬
+                            </label>
+                            <select id="yt-sort">
+                                <option value="viewCount">조회수</option>
+                                <option value="likeCount">좋아요</option>
+                                <option value="commentCount">댓글</option>
+                                <option value="date">최신순</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label for="yt-min-views">
+                                <i class="fas fa-eye"></i> 최소 조회수
+                            </label>
+                            <input type="number" id="yt-min-views" placeholder="예: 100000" min="0">
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="yt-max-results">
+                                <i class="fas fa-hashtag"></i> 결과 수
+                            </label>
+                            <select id="yt-max-results">
+                                <option value="10">10개</option>
+                                <option value="25" selected>25개</option>
+                                <option value="50">50개</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <button id="yt-search-btn" class="btn btn-primary">
+                                <i class="fas fa-search"></i> 검색
+                            </button>
+                        </div>
+
+                        <div class="filter-group">
+                            <button id="yt-download-btn" class="btn btn-success" disabled>
+                                <i class="fas fa-download"></i> 엑셀 다운로드
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 로딩 표시 -->
+                <div id="yt-loading" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>데이터를 불러오는 중...</p>
+                </div>
+
+                <!-- 결과 표시 -->
+                <div id="yt-results" class="results-container">
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <p>검색 버튼을 클릭하여 유튜브 바이럴 영상을 검색하세요</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 구글 트렌드 검색 탭 -->
+            <section id="trends-section" class="tab-content">
+                <div class="section-header">
+                    <h2><i class="fas fa-trending-up"></i> 구글 트렌드 검색</h2>
+                    <p>국가별 구글 검색 트렌드를 확인하세요</p>
+                </div>
+
+                <!-- 트렌드 검색 필터 -->
+                <div class="filter-panel">
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label for="trend-country">
+                                <i class="fas fa-globe"></i> 국가
+                            </label>
+                            <select id="trend-country">
+                                <option value="KR">🇰🇷 한국</option>
+                                <option value="US">🇺🇸 미국</option>
+                                <option value="JP">🇯🇵 일본</option>
+                                <option value="GB">🇬🇧 영국</option>
+                                <option value="DE">🇩🇪 독일</option>
+                                <option value="FR">🇫🇷 프랑스</option>
+                                <option value="CA">🇨🇦 캐나다</option>
+                                <option value="AU">🇦🇺 호주</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="trend-category">
+                                <i class="fas fa-list"></i> 카테고리
+                            </label>
+                            <select id="trend-category">
+                                <option value="">전체</option>
+                                <option value="e">비즈니스</option>
+                                <option value="h">건강</option>
+                                <option value="t">과학/기술</option>
+                                <option value="m">엔터테인먼트</option>
+                                <option value="s">스포츠</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="trend-period">
+                                <i class="fas fa-calendar"></i> 기간
+                            </label>
+                            <select id="trend-period">
+                                <option value="now 1-d">지난 1일</option>
+                                <option value="now 7-d" selected>지난 7일</option>
+                                <option value="today 1-m">지난 1개월</option>
+                                <option value="today 3-m">지난 3개월</option>
+                                <option value="today 12-m">지난 1년</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <button id="trend-search-btn" class="btn btn-primary">
+                                <i class="fas fa-search"></i> 검색
+                            </button>
+                        </div>
+
+                        <div class="filter-group">
+                            <button id="trend-download-btn" class="btn btn-success" disabled>
+                                <i class="fas fa-download"></i> 엑셀 다운로드
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 로딩 표시 -->
+                <div id="trend-loading" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>데이터를 불러오는 중...</p>
+                </div>
+
+                <!-- 결과 표시 -->
+                <div id="trend-results" class="results-container">
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <p>검색 버튼을 클릭하여 구글 트렌드를 확인하세요</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2024 바이럴 트렌드 검색 | 무료 도구로 제작된 웹사이트</p>
+            <p class="info-text">
+                <i class="fas fa-info-circle"></i> 
+                이 웹사이트는 무료 API를 사용하여 제작되었습니다. 
+                일부 기능은 API 제한이 있을 수 있습니다.
+            </p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/main.js"></script>
+</body>
+</html>
